@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block title %}首页总览{% endblock %}
+{% block content %}
+<div class="grid grid-4">
+  <div class="card stat-card clickable" id="stockCountCard"><div class="muted">股票数量</div><div id="stock_count" class="metric">0</div></div>
+  <div class="card stat-card"><div class="muted">行情数据</div><div id="daily_count" class="metric">0</div></div>
+  <div class="card stat-card clickable" id="modelCountCard"><div class="muted">训练模型</div><div id="model_count" class="metric">0</div></div>
+  <div class="card stat-card"><div class="muted">预测次数</div><div id="prediction_count" class="metric">0</div></div>
+</div>
+<div class="card" style="margin-top:16px;">
+  <h3>最新预测</h3>
+  <div class="table-wrap"><table id="latest_predictions"></table></div>
+</div>
+<div class="modal" id="stockModal">
+  <div class="modal-panel">
+    <div class="modal-head"><h3>已有股票数据</h3><button class="mini secondary" onclick="closeModal('#stockModal')">关闭</button></div>
+    <div class="table-wrap"><table id="stockTable"></table></div>
+  </div>
+</div>
+<div class="modal" id="modelModal">
+  <div class="modal-panel">
+    <div class="modal-head"><h3>模型训练信息</h3><button class="mini secondary" onclick="closeModal('#modelModal')">关闭</button></div>
+    <div class="table-wrap"><table id="modelTable"></table></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+apiGet("/api/dashboard/summary").then((res) => {
+  if (!res.success) return showAlert(res.message);
+  const d = res.data;
+  ["stock_count", "daily_count", "model_count", "prediction_count"].forEach((k) => document.querySelector("#" + k).textContent = d[k]);
+  renderTable("#latest_predictions", d.latest_predictions, ["created_at", "stock_code", "stock_name", "model_name", "predict_result", "up_probability"]);
+  renderTable("#stockTable", d.stocks, ["stock_code", "stock_name", "start_date", "last_trade_date", "daily_count", "updated_at"]);
+  renderTable("#modelTable", d.latest_models, ["created_at", "stock_code", "stock_name", "model_name", "window_size", "predict_days", "accuracy", "precision_score", "recall_score", "f1_score", "auc_score"]);
+});
+document.querySelector("#stockCountCard").onclick = () => openModal("#stockModal");
+document.querySelector("#modelCountCard").onclick = () => openModal("#modelModal");
+</script>
+{% endblock %}
